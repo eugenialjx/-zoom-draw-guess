@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -141,6 +142,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
   <div class="brand">Draw & Guess</div>
   <div class="roomTag">Room: <strong id="roomCodeLabel"></strong> · <span id="playerCount">0</span> players</div>
   <button id="copyRoomBtn" class="secondary">Copy room code</button>
+  <button id="zoomStartCollaborationBtn" class="secondary" hidden>Start Zoom collaboration</button>
   <button id="leaveRoomBtn" class="danger">Leave room</button>
  </div>
  <p class="hint" id="zoomCollaborationStatus" role="status" hidden></p>
@@ -219,19 +221,43 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 
     await window.zoomSdk.config({
       version: "0.16",
-      capabilities: ["getRunningContext", "onCollaborateChange"],
+      capabilities: ["getRunningContext", "onCollaborateChange", "startCollaborate"],
       timeout: 5000
     });
     const collaborationStatus = document.getElementById("zoomCollaborationStatus");
     collaborationStatus.hidden = false;
     collaborationStatus.textContent = "Waiting for a Zoom collaboration event.";
+    let receivedCollaborationEvent = false;
     window.zoomSdk.onCollaborateChange(({ action, collaborateUUID }) => {
+      receivedCollaborationEvent = true;
       collaborationStatus.textContent = collaborateUUID
         ? "Zoom collaboration: " + action + " (session ID received)"
         : "Zoom collaboration: " + action + " (no session ID)";
     });
 
     const { context } = await window.zoomSdk.getRunningContext();
+    if (context === "inMeeting") {
+      const startButton = document.getElementById("zoomStartCollaborationBtn");
+      startButton.hidden = false;
+      startButton.onclick = async () => {
+        startButton.disabled = true;
+        receivedCollaborationEvent = false;
+        collaborationStatus.textContent = "Asking Zoom to start collaboration…";
+        try {
+          await window.zoomSdk.startCollaborate({ shareScreen: false });
+          if (!receivedCollaborationEvent) {
+            collaborationStatus.textContent = "Zoom accepted the request. Waiting for a collaboration event.";
+          }
+        } catch (error) {
+          const code = error?.code;
+          const message = error?.message || String(error);
+          collaborationStatus.textContent = "Zoom collaboration error"
+            + (code == null ? "" : " (" + code + ")") + ": " + message;
+        } finally {
+          startButton.disabled = false;
+        }
+      };
+    }
     status.textContent = context
       ? "Zoom SDK connected: " + context
       : "Zoom SDK connected, but Zoom did not report the running context.";
@@ -1181,7 +1207,3 @@ initialise();
 </script>
 </body>
 </html>
-
-
-
-
