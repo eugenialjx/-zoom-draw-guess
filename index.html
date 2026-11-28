@@ -132,6 +132,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
   <button id="joinBtn" class="secondary full">Join room</button>
   <p class="hint">Share your room code with everyone in your Zoom meeting.</p>
   <p class="hint" id="authStatus">Connecting...</p>
+  <p class="hint" id="zoomSdkStatus" role="status" hidden></p>
  </div>
 </div>
 
@@ -186,6 +187,48 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 </div>
 <div id="toast"></div>
 
+<script>
+(async function initializeZoomSdk() {
+  if (!window.chrome?.webview && !window.webkit?.messageHandlers?.jsOCHelper) {
+    return;
+  }
+
+  const status = document.getElementById("zoomSdkStatus");
+  status.hidden = false;
+  status.textContent = "Connecting to Zoom…";
+
+  try {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://appssdk.zoom.us/sdk.js";
+      const timer = setTimeout(() => {
+        script.remove();
+        reject(new Error("The SDK download timed out."));
+      }, 10000);
+      script.onload = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      script.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error("The SDK could not be downloaded."));
+      };
+      document.head.append(script);
+    });
+
+    await window.zoomSdk.config({
+      version: "0.16",
+      capabilities: ["getRunningContext"],
+      timeout: 5000
+    });
+    const { runningContext } = await window.zoomSdk.getRunningContext();
+    status.textContent = "Zoom SDK connected: " + runningContext;
+  } catch (error) {
+    status.textContent = "Zoom SDK connection failed: " + (error?.message || String(error));
+    console.warn("Zoom SDK connection failed", error);
+  }
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
