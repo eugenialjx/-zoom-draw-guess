@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support | Zoom Draw and Guess</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 48px auto;
+      padding: 0 20px;
+      background: #faf8ff;
+      color: #292438;
+      font: 16px/1.65 system-ui, sans-serif;
+    }
+    h1, h2 { line-height: 1.25; }
+    h2 { margin-top: 2rem; }
+    a { color: #5b3f9b; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Zoom Draw and Guess Support</h1>
+    <p>Get help opening the game in Zoom, creating or joining a room,
+      or reporting a problem during play.</p>
+
+    <h2>Contact support</h2>
+    <p><a href="mailto:zoomdrawguess.support@gmail.com?subject=Zoom%20Draw%20and%20Guess%20Support">Email support to open a case</a>.</p>
+    <p>Support hours are Monday to Friday, 9 a.m. to 5 p.m.
+      Malaysia time (UTC+8). You can expect an initial reply
+      within three business days.</p>
+    <p>Include what you were trying to do, the exact error message,
+      and whether you were using the Zoom desktop app or a browser.
+      If possible, include your device type and Zoom version. Remove
+      private information from screenshots before sending them.</p>
+
+    <h2>Troubleshooting</h2>
+    <ul>
+      <li>If the game stays on <strong>Connecting…</strong>, close
+        the game panel and reopen it from <strong>Apps</strong>
+        inside the meeting.</li>
+      <li>If you can't join a room, ask the host to confirm the
+        six-character room code and check that you entered it correctly.</li>
+      <li>If a beta invitation opens a Marketplace error, ask the host
+        to confirm that your Zoom account has beta access.</li>
+    </ul>
+
+    <p>For questions about your game data, see the
+      <a href="./privacy.html">Privacy Policy</a>.</p>
+  </main>
+</body>
+</html>
