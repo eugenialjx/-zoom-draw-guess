@@ -1,0 +1,5 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: object-src 'none'; base-uri 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
