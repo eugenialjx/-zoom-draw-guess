@@ -143,6 +143,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
   <button id="copyRoomBtn" class="secondary">Copy room code</button>
   <button id="leaveRoomBtn" class="danger">Leave room</button>
  </div>
+ <p class="hint" id="zoomCollaborationStatus" role="status" hidden></p>
  <div class="gameGrid">
   <section class="mainPanel">
    <div class="roundInfo">
@@ -218,9 +219,18 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 
     await window.zoomSdk.config({
       version: "0.16",
-      capabilities: ["getRunningContext"],
+      capabilities: ["getRunningContext", "onCollaborateChange"],
       timeout: 5000
     });
+    const collaborationStatus = document.getElementById("zoomCollaborationStatus");
+    collaborationStatus.hidden = false;
+    collaborationStatus.textContent = "Waiting for a Zoom collaboration event.";
+    window.zoomSdk.onCollaborateChange(({ action, collaborateUUID }) => {
+      collaborationStatus.textContent = collaborateUUID
+        ? "Zoom collaboration: " + action + " (session ID received)"
+        : "Zoom collaboration: " + action + " (no session ID)";
+    });
+
     const { context } = await window.zoomSdk.getRunningContext();
     status.textContent = context
       ? "Zoom SDK connected: " + context
@@ -1171,3 +1181,7 @@ initialise();
 </script>
 </body>
 </html>
+
+
+
+
